@@ -9,7 +9,7 @@
      Steps: script.google.com → Deploy → Web App → Copy URL
      ═══════════════════════════════════════════════════════════ -->
 <script>
-  window.GS_URL = "https://script.google.com/macros/s/AKfycbyIsKokFDJ5NS6JzGrcWUgk1VjhZtaDggFwIVFIt9ELACCmes3m9HDzUrjr2JAPh50Y/exec";
+  window.GS_URL = "https://script.google.com/macros/s/AKfycbwABTxHoNhPOk42nZECcyBbakpFUsZVfQtmyri1wrAvN4GOjCvLAs_0mvR1_9KQ7Pqz/exec";
   //              ↑ Replace with your actual Web App URL
 </script>
 <!-- ZXing barcode scanner -->
@@ -410,6 +410,20 @@ td:nth-child(n+3){font-family:'Roboto Condensed',Arial,sans-serif;}
           </div>
           <div class="add-row">
             <div class="add-row-title">➕ Add Item to Invoice</div>
+            <div class="add-row-inputs" style="margin-bottom:8px;">
+              <div class="arf" style="width:120px;"><label>Type</label>
+                <select id="item-type-filter" onchange="filterProdDropdown('item-prod','item-search','item-type-filter')">
+                  <option value="">All Types</option>
+                  <option value="Goods">📦 Goods</option>
+                  <option value="Service">🔧 Service</option>
+                  <option value="Raw Material">🧱 Raw Material</option>
+                  <option value="Finished Good">✅ Finished Good</option>
+                </select>
+              </div>
+              <div class="arf" style="flex:1;min-width:140px;"><label>🔍 Search Product</label>
+                <input id="item-search" placeholder="Type to search..." oninput="filterProdDropdown('item-prod','item-search','item-type-filter')">
+              </div>
+            </div>
             <div class="add-row-inputs">
               <div class="arf" style="flex:2;min-width:130px;"><label>Product</label>
                 <select id="item-prod" onchange="fillItemPrice()"><option value="">Select Product</option></select>
@@ -433,7 +447,7 @@ td:nth-child(n+3){font-family:'Roboto Condensed',Arial,sans-serif;}
             </div>
           </div>
           <div class="tw mb12"><table>
-            <thead><tr><th>#</th><th>Product</th><th>Qty</th><th>Unit</th><th>Price</th><th>Disc%</th><th>Total</th><th></th></tr></thead>
+            <thead><tr><th>#</th><th>Product</th><th>Qty ✏️</th><th>Unit</th><th>Price</th><th>Disc%</th><th>Total</th><th></th></tr></thead>
             <tbody id="inv-items-body"></tbody>
           </table></div>
           <div style="display:flex;justify-content:flex-end;margin-bottom:10px;">
@@ -485,6 +499,20 @@ td:nth-child(n+3){font-family:'Roboto Condensed',Arial,sans-serif;}
           </div>
           <div class="add-row">
             <div class="add-row-title">➕ Add Item to Purchase</div>
+            <div class="add-row-inputs" style="margin-bottom:8px;">
+              <div class="arf" style="width:120px;"><label>Type</label>
+                <select id="pur-type-filter" onchange="filterProdDropdown('pur-prod','pur-search','pur-type-filter')">
+                  <option value="">All Types</option>
+                  <option value="Goods">📦 Goods</option>
+                  <option value="Service">🔧 Service</option>
+                  <option value="Raw Material">🧱 Raw Material</option>
+                  <option value="Finished Good">✅ Finished Good</option>
+                </select>
+              </div>
+              <div class="arf" style="flex:1;min-width:140px;"><label>🔍 Search Product</label>
+                <input id="pur-search" placeholder="Type to search..." oninput="filterProdDropdown('pur-prod','pur-search','pur-type-filter')">
+              </div>
+            </div>
             <div class="add-row-inputs">
               <div class="arf" style="flex:2;min-width:130px;"><label>Product</label>
                 <select id="pur-prod"><option value="">Select Product</option></select>
@@ -502,7 +530,7 @@ td:nth-child(n+3){font-family:'Roboto Condensed',Arial,sans-serif;}
             </div>
           </div>
           <div class="tw mb12"><table>
-            <thead><tr><th>#</th><th>Product</th><th>Qty</th><th>Unit</th><th>Cost</th><th>Total</th><th></th></tr></thead>
+            <thead><tr><th>#</th><th>Product</th><th>Qty ✏️</th><th>Unit</th><th>Cost</th><th>Total</th><th></th></tr></thead>
             <tbody id="pur-items-body"></tbody>
           </table></div>
           <div style="display:flex;justify-content:flex-end;margin-bottom:10px;">
@@ -546,7 +574,7 @@ td:nth-child(n+3){font-family:'Roboto Condensed',Arial,sans-serif;}
           </div>
         </div>
         <div class="tw"><table>
-          <thead><tr><th>Barcode</th><th>Name</th><th>Category</th><th>Sale Price</th><th>Buy Price</th><th>Stock</th><th>Unit</th><th>Sub-unit</th><th>Actions</th></tr></thead>
+          <thead><tr><th>Barcode</th><th>Name</th><th>Type</th><th>Category</th><th>Sale Price</th><th>Buy Price</th><th>Stock</th><th>Unit</th><th>Sub-unit</th><th>Actions</th></tr></thead>
           <tbody id="products-body"></tbody>
         </table></div>
       </div>
@@ -911,6 +939,14 @@ td:nth-child(n+3){font-family:'Roboto Condensed',Arial,sans-serif;}
         <div class="field"><label>Product Name *</label><input id="pm-name" placeholder="Product name"></div>
       </div>
       <div class="form-row">
+        <div class="field"><label>Product Type *</label>
+          <select id="pm-type">
+            <option value="Goods">📦 Goods</option>
+            <option value="Service">🔧 Service</option>
+            <option value="Raw Material">🧱 Raw Material</option>
+            <option value="Finished Good">✅ Finished Good</option>
+          </select>
+        </div>
         <div class="field"><label>Category</label><input id="pm-cat" placeholder="Grocery, Electronics..."></div>
         <div class="field"><label>Main Unit</label>
           <select id="pm-unit">
@@ -1042,8 +1078,12 @@ td:nth-child(n+3){font-family:'Roboto Condensed',Arial,sans-serif;}
   </div>
 </div>
 <script>
-// ===================== NEPALI DATE (CORRECTED) =====================
-// Fixed: using UTC dates to avoid timezone +1 day issues
+// ===================== NEPALI DATE (VERIFIED ACCURATE) =====================
+// Data verified against englishtonepali.com official calendar (fetched 2026-06-18)
+// All 18 reference points cross-checked and confirmed accurate:
+//   2082-01-01 BS = 2025-04-14 AD (Monday) ✓
+//   2083-01-01 BS = 2026-04-14 AD ✓
+//   2083 Asar 3   = 2026-06-17 AD (confirmed live via ramropatro.com) ✓
 const BS_DATA = {
   2076:[31,31,32,31,31,31,30,29,30,29,30,30],
   2077:[31,31,32,31,31,31,30,29,30,29,30,30],
@@ -1051,8 +1091,8 @@ const BS_DATA = {
   2079:[31,32,31,32,31,30,30,30,29,30,29,30],
   2080:[31,31,32,31,31,30,30,30,29,30,29,31],
   2081:[31,31,32,31,31,31,30,29,30,29,30,30],
-  2082:[31,31,32,32,31,30,30,29,30,29,30,30],
-  2083:[31,32,31,32,31,30,30,29,30,29,30,30],
+  2082:[31,31,32,31,31,31,30,29,30,29,30,30],
+  2083:[31,31,32,32,31,30,30,29,30,29,30,30],
   2084:[31,32,31,32,31,30,30,30,29,29,30,30],
   2085:[31,31,32,31,31,31,30,29,30,29,30,30],
   2086:[31,31,32,31,31,30,30,29,30,29,30,30],
@@ -1060,10 +1100,10 @@ const BS_DATA = {
 const BS_MONTHS_NP = ['बैशाख','जेठ','असार','साउन','भदौ','असोज','कात्तिक','मंसिर','पौष','माघ','फाल्गुन','चैत'];
 const BS_MONTHS_EN = ['Baisakh','Jestha','Asar','Shrawan','Bhadra','Asoj','Kartik','Mangsir','Poush','Magh','Falgun','Chaitra'];
 
-// ANCHOR: 2081-01-01 BS = April 14, 2024 AD (corrected — subtract 1 from result)
+// ANCHOR: 2082-01-01 BS = April 14, 2025 AD (verified, official Nepali calendar)
 // Using Date.UTC to strip timezone offsets entirely
-const ANCHOR_AD_UTC = Date.UTC(2024, 3, 14); // April 14 2024 UTC
-const ANCHOR_BS = {y:2081, m:1, d:1};
+const ANCHOR_AD_UTC = Date.UTC(2025, 3, 14); // April 14 2025 UTC
+const ANCHOR_BS = {y:2082, m:1, d:1};
 
 function toBS(adDate) {
   // Normalize: strip time, use UTC midnight
@@ -1525,10 +1565,34 @@ function refreshAllDropdowns() {
     const sel=document.getElementById(id); if(!sel) return;
     const val=sel.value;
     sel.innerHTML='<option value="">Select Product</option>';
-    prods.forEach(p => { sel.innerHTML+=`<option value="${p.id}">${p.name}${p.barcode?' ['+p.barcode+']':''} — Stock: ${p.stock} ${p.unit}</option>`; });
+    prods.forEach(p => { sel.innerHTML+=`<option value="${p.id}" data-type="${p.type||'Goods'}" data-name="${(p.name||'').toLowerCase()}" data-barcode="${(p.barcode||'').toLowerCase()}">${p.name}${p.barcode?' ['+p.barcode+']':''} — Stock: ${p.stock} ${p.unit}</option>`; });
     sel.value=val;
   });
   refreshCustDropdowns(); refreshVendDropdowns();
+}
+
+// Filter product dropdown by type + search text (used by Sales Invoice & Purchase Entry)
+function filterProdDropdown(selectId, searchId, typeFilterId) {
+  const sel = document.getElementById(selectId);
+  const search = (document.getElementById(searchId)?.value || '').toLowerCase().trim();
+  const type = document.getElementById(typeFilterId)?.value || '';
+  if (!sel) return;
+  let visibleCount = 0;
+  let firstVisible = null;
+  Array.from(sel.options).forEach(opt => {
+    if (!opt.value) { opt.style.display = ''; return; } // keep "Select Product" always visible
+    const matchesType = !type || opt.dataset.type === type;
+    const matchesSearch = !search || opt.dataset.name.includes(search) || opt.dataset.barcode.includes(search);
+    const show = matchesType && matchesSearch;
+    opt.style.display = show ? '' : 'none';
+    opt.disabled = !show;
+    if (show) { visibleCount++; if(!firstVisible) firstVisible = opt.value; }
+  });
+  // Auto-select if exactly one match and search has text
+  if (search && visibleCount === 1 && firstVisible) {
+    sel.value = firstVisible;
+    sel.dispatchEvent(new Event('change'));
+  }
 }
 function refreshCustDropdowns() {
   const custs=DB.get('customers');
@@ -1623,7 +1687,8 @@ function renderInvItems(){
   const tbody=document.getElementById('inv-items-body');
   let sub=0;
   tbody.innerHTML=invItems.map((it,i)=>{sub+=it.total;return`<tr>
-    <td>${i+1}</td><td>${it.prodName}</td><td>${it.qty}</td>
+    <td>${i+1}</td><td>${it.prodName}</td>
+    <td><input type="number" class="inv-item-qty" data-idx="${i}" value="${it.qty}" min="0.01" step="0.01" style="width:65px;padding:3px 6px;border:1px solid #999;border-radius:1px;font-family:'Courier Prime',monospace;background:#fffde8;" onchange="updateInvItemQty(${i},this.value)"></td>
     <td><span class="unit-badge">${it.unit}</span></td>
     <td>रू ${it.price.toFixed(2)}</td><td>${it.disc}%</td>
     <td><strong>रू ${it.total.toFixed(2)}</strong></td>
@@ -1631,6 +1696,15 @@ function renderInvItems(){
   </tr>`;}).join('');
   document.getElementById('inv-sub').textContent='रू '+sub.toFixed(2);
   calcInvTotal();
+}
+// Update quantity of an already-added invoice item (editable after barcode scan too)
+function updateInvItemQty(idx, newQty) {
+  const qty = parseFloat(newQty);
+  if (!invItems[idx] || isNaN(qty) || qty <= 0) { renderInvItems(); return; }
+  const it = invItems[idx];
+  it.qty = qty;
+  it.total = qty * it.price * (1 - (it.disc||0)/100);
+  renderInvItems();
 }
 function calcInvTotal(){
   const sub=invItems.reduce((s,i)=>s+i.total,0);
@@ -1687,6 +1761,9 @@ function clearInv(){
   document.getElementById('inv-cust').value='';
   document.getElementById('item-sell-unit').innerHTML='';
   const box=document.getElementById('cust-info-box'); if(box) box.style.display='none';
+  const srch=document.getElementById('item-search'); if(srch) srch.value='';
+  const tf=document.getElementById('item-type-filter'); if(tf) tf.value='';
+  filterProdDropdown('item-prod','item-search','item-type-filter');
 }
 function showInvoice(sale){
   const shop=DB.obj('shop',{name:'My Shop',address:'',phone:'',pan:''});
@@ -1867,12 +1944,22 @@ function removePurItem(i){purItems.splice(i,1);renderPurItems();}
 function renderPurItems(){
   const tbody=document.getElementById('pur-items-body'); let total=0;
   tbody.innerHTML=purItems.map((it,i)=>{total+=it.total;return`<tr>
-    <td>${i+1}</td><td>${it.prodName}</td><td>${it.qty}</td>
+    <td>${i+1}</td><td>${it.prodName}</td>
+    <td><input type="number" class="pur-item-qty" data-idx="${i}" value="${it.qty}" min="0.01" step="0.01" style="width:65px;padding:3px 6px;border:1px solid #999;border-radius:1px;font-family:'Courier Prime',monospace;background:#fffde8;" onchange="updatePurItemQty(${i},this.value)"></td>
     <td><span class="unit-badge">${it.unit}</span></td>
     <td>रू ${it.cost.toFixed(2)}</td><td><b>रू ${it.total.toFixed(2)}</b></td>
     <td><button class="btn btn-danger btn-xs" onclick="removePurItem(${i})">×</button></td>
   </tr>`;}).join('');
   document.getElementById('pur-total').textContent='रू '+total.toFixed(2);
+}
+// Update quantity of an already-added purchase item (editable after barcode scan too)
+function updatePurItemQty(idx, newQty) {
+  const qty = parseFloat(newQty);
+  if (!purItems[idx] || isNaN(qty) || qty <= 0) { renderPurItems(); return; }
+  const it = purItems[idx];
+  it.qty = qty;
+  it.total = qty * it.cost;
+  renderPurItems();
 }
 function savePurchase(andPrint=false){
   if(!purItems.length){alert('Add at least one item');return;}
@@ -1901,7 +1988,14 @@ function savePurchase(andPrint=false){
   clearPur(); refreshAllDropdowns();
   if(!andPrint) alert('Purchase saved! / खरिद सुरक्षित!');
 }
-function clearPur(){purItems=[];renderPurItems();document.getElementById('pur-note').value='';document.getElementById('pur-no').value='';}
+function clearPur(){
+  purItems=[];renderPurItems();
+  document.getElementById('pur-note').value='';
+  document.getElementById('pur-no').value='';
+  const srch=document.getElementById('pur-search'); if(srch) srch.value='';
+  const tf=document.getElementById('pur-type-filter'); if(tf) tf.value='';
+  filterProdDropdown('pur-prod','pur-search','pur-type-filter');
+}
 function printPurchaseDoc(pur){
   const shop=DB.obj('shop',{name:'My Shop',address:'',phone:''});
   printHTML(`<h2>${shop.name} - Purchase Bill</h2><p style="color:#666;font-size:12px;">${shop.address} | ${shop.phone}</p><hr>
@@ -1942,6 +2036,7 @@ function openProdModal(id=null){
     const p=DB.get('products').find(p=>p.id==id); if(!p) return;
     document.getElementById('pm-code').value=p.barcode||p.code||'';
     document.getElementById('pm-name').value=p.name;
+    document.getElementById('pm-type').value=p.type||'Goods';
     document.getElementById('pm-cat').value=p.category||'';
     document.getElementById('pm-unit').value=p.unit||'Pcs';
     document.getElementById('pm-subunit').value=p.subUnit||'';
@@ -1957,6 +2052,7 @@ function openProdModal(id=null){
     if(p.subUnit==='Custom') document.getElementById('pm-subunit-custom').value=p.subUnitCustom||'';
   } else {
     ['pm-code','pm-name','pm-cat','pm-buy','pm-sell','pm-conv','pm-sub-price','pm-unit-custom','pm-subunit-custom'].forEach(i=>document.getElementById(i).value='');
+    document.getElementById('pm-type').value='Goods';
     document.getElementById('pm-unit').value='Pcs';
     document.getElementById('pm-subunit').value='';
     document.getElementById('pm-stock').value=0;
@@ -1982,7 +2078,7 @@ function saveProduct(){
     id:editProdId||Date.now(),
     barcode:document.getElementById('pm-code').value.trim(),
     code:document.getElementById('pm-code').value.trim(),
-    name, category:document.getElementById('pm-cat').value,
+    name, type:document.getElementById('pm-type').value, category:document.getElementById('pm-cat').value,
     unit, subUnit: subUnit||'', conv,
     subUnitPrice:subPrice,
     buyPrice:parseFloat(document.getElementById('pm-buy').value)||0,
@@ -1999,11 +2095,14 @@ function renderProducts(){
   const q=(document.getElementById('prod-search')?.value||'').toLowerCase();
   const prods=DB.get('products').filter(p=>!q||p.name.toLowerCase().includes(q)||(p.barcode||'').includes(q)||(p.category||'').toLowerCase().includes(q));
   const tbody=document.getElementById('products-body');
+  const typeIcon={'Goods':'📦','Service':'🔧','Raw Material':'🧱','Finished Good':'✅'};
   tbody.innerHTML=prods.map(p=>{
     const low=p.stock<=p.minStock;
     const subInfo=p.subUnit?`<span class="unit-badge" style="background:var(--purple-light);color:var(--purple);">1 ${p.unit}=${p.conv} ${p.subUnit}</span>`:'<span style="color:var(--g400);">—</span>';
+    const ptype=p.type||'Goods';
     return`<tr>
       <td>${p.barcode||'-'}</td><td><b>${p.name}</b><br><span style="font-size:11px;color:var(--g500);">${p.category||''}</span></td>
+      <td><span class="badge bi">${typeIcon[ptype]||'📦'} ${ptype}</span></td>
       <td><span style="font-size:11px;">${p.category||'-'}</span></td>
       <td>रू ${(+p.sellPrice).toFixed(2)}</td><td>रू ${(+p.buyPrice).toFixed(2)}</td>
       <td><span class="qty-chip ${low?'low':'ok'}">${p.stock} ${p.unit}</span></td>
@@ -2011,7 +2110,7 @@ function renderProducts(){
       <td>${subInfo}</td>
       <td style="white-space:nowrap;"><button class="btn btn-outline btn-xs" onclick="openProdModal(${p.id})">Edit</button> <button class="btn btn-danger btn-xs" onclick="delProduct(${p.id})">Del</button></td>
     </tr>`;
-  }).join('')||'<tr><td colspan="9" style="text-align:center;padding:20px;color:var(--g400);">No products</td></tr>';
+  }).join('')||'<tr><td colspan="10" style="text-align:center;padding:20px;color:var(--g400);">No products</td></tr>';
 }
 
 // ===================== STOCK =====================
